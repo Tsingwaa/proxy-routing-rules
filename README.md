@@ -14,7 +14,7 @@
 
 ## Shadowrocket：重点 AI / Facebook / WhatsApp 走固定出口
 
-[clean-egress.list](https://raw.githubusercontent.com/Tsingwaa/proxy-routing-rules/main/rules/shadowrocket/clean-egress.list) 收录 ChatGPT/Codex、Claude、Gemini、Meta Muse、Facebook、WhatsApp 的主要域名及登录、资源依赖，不等于服务商要求使用独享 IP。Muse 包含账号登录、实时连接、云虚拟机和应用内容域名。YouTube、TikTok、Instagram 专用域名、GitHub、通用云和系统更新不在这份名单内。Facebook 的共享 CDN 也可能承载其他 Meta 应用的资源。Google 登录主机与其他 Google 服务共用，域名规则无法区分是哪一个应用发起登录；AI 附件仍会走所选出口。
+[clean-egress.list](https://raw.githubusercontent.com/Tsingwaa/proxy-routing-rules/main/rules/shadowrocket/clean-egress.list) 收录 ChatGPT/Codex、Claude、Google AI、Meta Muse、Facebook、WhatsApp 的主要域名及登录、资源依赖，不等于服务商要求使用独享 IP。Muse 包含账号登录、实时连接、云虚拟机和应用内容域名。YouTube、TikTok、Instagram 专用域名、GitHub、通用云和系统更新不在这份名单内。Facebook 的共享 CDN 也可能承载其他 Meta 应用的资源。Google 登录、OAuth、头像和静态资源的部分主机为多个产品共用，也会命中固定出口；AI 附件仍会走所选出口。
 
 ```ini
 RULE-SET,https://raw.githubusercontent.com/Tsingwaa/proxy-routing-rules/main/rules/shadowrocket/clean-egress.list,STATIC_IP
@@ -23,6 +23,10 @@ RULE-SET,https://raw.githubusercontent.com/Tsingwaa/proxy-routing-rules/main/rul
 将 `STATIC_IP` 改为现有固定节点或策略组名。把这一行放在更宽的 AI、社交媒体、IM 或通用规则之前，并将原 `common.list` 指向普通代理（若它原本也指向固定出口），否则不会缩小固定出口的范围。保留现有规则与兜底，不必订阅可选 IP 集。此清单不包含直连 IP 的语音规则，不替代其他联动服务的规则。需要出口不自动切换时，使用固定节点，不使用会自动换节点的测速或故障转移组。域名规则不覆盖直接使用 IP 的连接。小火箭全局路由选择「配置」后，用请求日志核对实际命中。
 
 参考：[OpenAI 网络建议](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps)、[Anthropic 网络配置](https://code.claude.com/docs/en/network-config)、[Google Gemini 登录说明](https://support.google.com/gemini/answer/13278668)、[Gemini API](https://ai.google.dev/api)、[Meta Muse 官网](https://muse.ai/)、[Muse 云虚拟机说明](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse)、[Facebook Graph API](https://developers.facebook.com/docs/graph-api/overview)、[WhatsApp 短链接](https://faq.whatsapp.com/5913398998672934)。这是固定出口的路由选择，不是这些文档的完整防火墙白名单。
+
+**Google AI 范围：** Gemini、AI Studio / Gemini API、Gemini Notebook（NotebookLM）、Flow、Stitch、Jules、Opal、Antigravity、Code Assist 和部分 Vertex AI 端点。Google 登录窗口、OAuth 令牌、账号资料与已知静态资源主机单独分组。对共享域只列精确主机，不接管整个 `google.com`、`googleapis.com`、`gstatic.com` 或 `googleusercontent.com`。Google 搜索 AI 模式和普通搜索共用主机，未把 `www.google.com` 整体纳入；YouTube 播放、地图、广告、遥测和通用云存储也不纳入。若 Gemini 内使用第三方内容、Drive 导入或自选 Vertex 地区，仍可能需要按实际请求补充。
+
+Google 参考：[Gemini 网页网络设置](https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings)、[Google Identity](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)、[OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect)、[Google Labs](https://labs.google/)、[Antigravity 网络端点](https://antigravity.google/docs/enterprise)、[Code Assist](https://docs.cloud.google.com/gemini/docs/codeassist/set-up-gemini)、[Vertex 地区端点](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/googleapi-access-methods)。部分未公开列出的产品专用后端也参考 [V2Fly 服务清单](https://github.com/v2fly/domain-list-community/blob/master/data/google-deepmind)，不视为官方保证。
 
 ## Shadowrocket / Surge 接入
 

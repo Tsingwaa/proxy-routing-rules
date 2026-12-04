@@ -1,4 +1,4 @@
-# Stable-egress profile: ChatGPT / Codex, Claude, Gemini, Muse, Facebook, WhatsApp
+# Stable-egress profile: ChatGPT / Codex, Claude, Google AI, Muse, Facebook, WhatsApp
 # Route only this selection to a stable exit; it is not a complete allowlist.
 # Sources: see README.md. No policies or proxy credentials in this file.
 
@@ -28,12 +28,109 @@ DOMAIN-SUFFIX,claudemcpclient.com
 DOMAIN-SUFFIX,clau.de
 DOMAIN,servd-anthropic-website.b-cdn.net
 
-# Gemini: web, AI Studio, Gemini API, shared Google sign-in
+# Google AI: Gemini web and Workspace AI backends
 DOMAIN,gemini.google.com
+DOMAIN,gemini.gstatic.com
+DOMAIN,geminiweb-pa.clients.google.com
+DOMAIN,geminiweb-pa.clients6.google.com
+DOMAIN,appsgenaiserver-pa.clients.google.com
+DOMAIN,appsgenaiserver-pa.clients6.google.com
+DOMAIN,appsgenaiserver-pa.googleapis.com
+DOMAIN,geller-pa.googleapis.com
+DOMAIN,proactivebackend-pa.googleapis.com
+DOMAIN,robinfrontend-pa.googleapis.com
+DOMAIN,ogs.google.com
+DOMAIN,ogads-pa.clients6.google.com
+DOMAIN,waa-pa.clients6.google.com
+DOMAIN,jnn-pa.googleapis.com
+DOMAIN-SUFFIX,gemini.google
+
+# Google identity: account selection, consent, token and shared resources
+DOMAIN,accounts.google.com
+DOMAIN,myaccount.google.com
+DOMAIN,oauth2.googleapis.com
+DOMAIN,openidconnect.googleapis.com
+DOMAIN,apis.google.com
+DOMAIN,www.googleapis.com
+DOMAIN,oauthaccountmanager.googleapis.com
+DOMAIN,people.googleapis.com
+DOMAIN,ssl.gstatic.com
+DOMAIN,www.gstatic.com
+DOMAIN,fonts.gstatic.com
+DOMAIN,fonts.googleapis.com
+DOMAIN,lh3.googleusercontent.com
+DOMAIN,lh5.googleusercontent.com
+DOMAIN,lh3.google.com
+DOMAIN,encrypted-tbn0.gstatic.com
+DOMAIN,encrypted-tbn1.gstatic.com
+DOMAIN,encrypted-tbn2.gstatic.com
+DOMAIN,encrypted-tbn3.gstatic.com
+
+# Google AI Studio and Gemini Developer API
+DOMAIN,ai.google.dev
 DOMAIN,aistudio.google.com
 DOMAIN,generativelanguage.googleapis.com
-DOMAIN,accounts.google.com
-DOMAIN,oauth2.googleapis.com
+DOMAIN,alkalicore-pa.clients6.google.com
+DOMAIN,alkalimakersuite-pa.clients6.google.com
+DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com
+DOMAIN,makersuite.google.com
+DOMAIN-SUFFIX,ai.studio
+
+# Gemini Notebook (NotebookLM), Labs and creative tools
+DOMAIN,notebook.google.com
+DOMAIN,notebooklm.google.com
+DOMAIN,notebooklm-pa.googleapis.com
+DOMAIN,notebooklm.googleapis.com
+DOMAIN,labstailwind.pa.googleapis.com
+DOMAIN,labs.google.com
+DOMAIN,flow.google.com
+DOMAIN,aisandbox-pa.googleapis.com
+DOMAIN,www.flowmusic.app
+DOMAIN,stitch.google.com
+DOMAIN,stitch.withgoogle.com
+DOMAIN,opal.google.com
+DOMAIN,jules.google.com
+DOMAIN-SUFFIX,notebook.google
+DOMAIN-SUFFIX,notebooklm.google
+DOMAIN-SUFFIX,labs.google
+DOMAIN-SUFFIX,flow.google
+DOMAIN-SUFFIX,opal.google
+DOMAIN-SUFFIX,jules.google
+
+# Google Antigravity, Gemini Code Assist and Cloud AI
+DOMAIN,antigravity-pa.googleapis.com
+DOMAIN,antigravity.googleapis.com
+DOMAIN,cloudaicompanion.googleapis.com
+DOMAIN,cloudcode-pa.googleapis.com
+DOMAIN,aicode.googleapis.com
+DOMAIN,aida.googleapis.com
+DOMAIN,geminicloudassist.googleapis.com
+DOMAIN,serviceusage.googleapis.com
+DOMAIN,cloudresourcemanager.googleapis.com
+DOMAIN,businessaicode.googleapis.com
+DOMAIN,businessaicode.us.rep.googleapis.com
+DOMAIN,businessaicode.eu.rep.googleapis.com
+DOMAIN,businessaicode.mtls.googleapis.com
+DOMAIN,discoveryengine.googleapis.com
+DOMAIN,us-discoveryengine.googleapis.com
+DOMAIN,eu-discoveryengine.googleapis.com
+DOMAIN,discoveryengine.mtls.googleapis.com
+DOMAIN,us-discoveryengine.mtls.googleapis.com
+DOMAIN,eu-discoveryengine.mtls.googleapis.com
+DOMAIN,aiplatform.googleapis.com
+DOMAIN,aiplatform.us.rep.googleapis.com
+DOMAIN,aiplatform.eu.rep.googleapis.com
+DOMAIN,aiplatform.mtls.googleapis.com
+DOMAIN,us-central1-aiplatform.googleapis.com
+DOMAIN,asia-southeast1-aiplatform.googleapis.com
+DOMAIN,europe-west1-aiplatform.googleapis.com
+DOMAIN,iamcredentials.googleapis.com
+DOMAIN,sts.googleapis.com
+DOMAIN-SUFFIX,antigravity.google
+
+# Google AI and DeepMind product directories
+DOMAIN,ai.google
+DOMAIN,deepmind.google
 
 # Muse: app, Meta sign-in, realtime connections, cloud VM and app content
 DOMAIN-SUFFIX,muse.ai

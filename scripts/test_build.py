@@ -57,6 +57,41 @@ class RuleFormats(unittest.TestCase):
         for host in ('notmuse.ai', 'muse.ai.example.org', 'www.meta.com', 'meta.ai', 'other.workers.dev'):
             self.assertFalse(matches(host), host)
 
+    def test_google_ai_clean_egress(self):
+        _, _, rules = build.read_domains('clean-egress.list')
+        entries = [rule.split(',') for rule in rules]
+
+        def matches(host):
+            return any(host == d or k == 'DOMAIN-SUFFIX' and host.endswith('.' + d)
+                       for k, d in entries)
+
+        for host in (
+            'gemini.google.com', 'gemini.google', 'geminiweb-pa.clients6.google.com',
+            'appsgenaiserver-pa.googleapis.com', 'accounts.google.com',
+            'myaccount.google.com', 'oauth2.googleapis.com',
+            'openidconnect.googleapis.com', 'apis.google.com', 'www.googleapis.com',
+            'ssl.gstatic.com', 'lh3.googleusercontent.com', 'fonts.gstatic.com',
+            'aistudio.google.com', 'ai.google.dev', 'generativelanguage.googleapis.com',
+            'notebook.google.com', 'notebooklm.google.com', 'notebook.google',
+            'notebooklm-pa.googleapis.com', 'labs.google', 'flow.google.com',
+            'aisandbox-pa.googleapis.com', 'stitch.google.com', 'jules.google',
+            'opal.google', 'antigravity.google', 'antigravity-pa.googleapis.com',
+            'cloudaicompanion.googleapis.com', 'cloudcode-pa.googleapis.com',
+            'businessaicode.eu.rep.googleapis.com', 'aiplatform.googleapis.com',
+            'asia-southeast1-aiplatform.googleapis.com', 'sts.googleapis.com',
+        ):
+            with self.subTest(host=host):
+                self.assertTrue(matches(host))
+        for host in (
+            'gemini.com', 'www.gemini.com', 'gemini.google.com.example.org',
+            'unrelated.accounts.google.com', 'google.com', 'www.google.com',
+            'mail.google.com', 'drive.google.com', 'youtube.com', 'www.youtube.com',
+            'storage.googleapis.com', 'maps.googleapis.com', 'www.google-analytics.com',
+            'unrelated.googleapis.com', 'unrelated.gstatic.com', 'unrelated.googleusercontent.com',
+        ):
+            with self.subTest(host=host):
+                self.assertFalse(matches(host))
+
     def test_required_services(self):
         rules = build.read_domains()[2]
         def matches(host):
