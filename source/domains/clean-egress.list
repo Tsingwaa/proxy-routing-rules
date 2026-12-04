@@ -42,6 +42,7 @@ DOMAIN-SUFFIX,googlecloud.com
 DOMAIN-SUFFIX,withgoogle.com
 DOMAIN-SUFFIX,gmail.com
 DOMAIN-SUFFIX,googlemail.com
+DOMAIN-SUFFIX,google-analytics.com
 
 # Google regional domains: www.google.com/supported_domains plus google.com.cn
 DOMAIN-SUFFIX,google.ad

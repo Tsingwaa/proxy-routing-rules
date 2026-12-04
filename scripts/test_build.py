@@ -85,7 +85,7 @@ class RuleFormats(unittest.TestCase):
         for host in (
             'gemini.com', 'www.gemini.com', 'gemini.google.com.example.org',
             'google.com.example.org', 'notgoogle.com', 'youtube.com', 'm.youtube.com',
-            'r1.googlevideo.com', 'www.google-analytics.com',
+            'r1.googlevideo.com', 'notgoogle-analytics.com',
             'googleapis.com.example.org', 'gstatic.com.example.org', 'notgoogleusercontent.com',
         ):
             with self.subTest(host=host):
@@ -129,6 +129,7 @@ class RuleFormats(unittest.TestCase):
             'www.google.com.sg', 'accounts.google.com.hk', 'www.google.com.tw',
             'www.google.cn', 'www.google.com.cn', 'www.google.co.jp', 'www.google.co.uk',
             'www.google.com.br', 'www.google.de', 'labs.google', 'preview.scf.usercontent.goog',
+            'www.google-analytics.com', 'region1.google-analytics.com',
         ):
             with self.subTest(host=host):
                 self.assertTrue(matches(host))
