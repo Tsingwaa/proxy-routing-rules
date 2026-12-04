@@ -43,7 +43,7 @@ class RuleFormats(unittest.TestCase):
 
         for host in 'chatgpt.com codex-cloud-environments.chatgpt.com auth.openai.com cdn.oaistatic.com files.oaiusercontent.com api.anthropic.com claude.ai platform.claude.com bridge.claudeusercontent.com gemini.google.com aistudio.google.com generativelanguage.googleapis.com accounts.google.com graph.facebook.com connect.facebook.net fb.com fbcdn.com scontent.xx.fbcdn.net fbsbx.com fbsbx.net web.whatsapp.com media.whatsapp.net whatsapp.biz wa.me'.split():
             self.assertTrue(matches(host), host)
-        for host in 'gmail.com mail.google.com youtube.com googlevideo.com github.com registry.npmjs.org static.microsoft.com docker.com tiktok.com instagram.com messenger.com notfacebook.com whatsapp.net.example.org notwa.me hsbc.com.hk tenant.amazonaws.com maps.google.com notchatgpt.com chatgpt.com.example.org'.split():
+        for host in 'youtube.com googlevideo.com github.com registry.npmjs.org static.microsoft.com docker.com tiktok.com instagram.com messenger.com notfacebook.com whatsapp.net.example.org notwa.me hsbc.com.hk tenant.amazonaws.com notchatgpt.com chatgpt.com.example.org'.split():
             self.assertFalse(matches(host), host)
         for host in (
             'muse.ai', 'applink.muse.ai', 'platform.muse.ai', 'auth.meta.com',
@@ -84,10 +84,9 @@ class RuleFormats(unittest.TestCase):
                 self.assertTrue(matches(host))
         for host in (
             'gemini.com', 'www.gemini.com', 'gemini.google.com.example.org',
-            'unrelated.accounts.google.com', 'google.com', 'search.google.com',
-            'mail.google.com', 'maps.google.com', 'youtube.com', 'm.youtube.com',
-            'unrelated.usercontent.goog', 'r1.googlevideo.com', 'www.google-analytics.com',
-            'unrelated.googleapis.com', 'unrelated.gstatic.com', 'unrelated.googleusercontent.com',
+            'google.com.example.org', 'notgoogle.com', 'youtube.com', 'm.youtube.com',
+            'r1.googlevideo.com', 'www.google-analytics.com',
+            'googleapis.com.example.org', 'gstatic.com.example.org', 'notgoogleusercontent.com',
         ):
             with self.subTest(host=host):
                 self.assertFalse(matches(host))
@@ -111,8 +110,30 @@ class RuleFormats(unittest.TestCase):
             with self.subTest(host=host):
                 self.assertTrue(matches(host))
         for host in ('scf.usercontent.goog.example.org', 'aistudiocdn.com.example.org',
-                     'mail.google.com', 'photos.google.com', 'www.googletagmanager.com',
-                     'unrelated.googleapis.com', 'r1.googlevideo.com', 'unrelated.run.app'):
+                     'notgoogle.com', 'photos.google.com.example.org', 'www.googletagmanager.com',
+                     'notgoogleapis.com', 'r1.googlevideo.com', 'unrelated.run.app'):
+            with self.subTest(host=host):
+                self.assertFalse(matches(host))
+
+    def test_google_broad_egress(self):
+        rules = [line.split(',') for line in build.read_domains('clean-egress.list')[2]]
+
+        def matches(host):
+            return any(host == domain or kind == 'DOMAIN-SUFFIX' and host.endswith('.' + domain)
+                       for kind, domain in rules)
+
+        for host in (
+            'google.com', 'accounts.google.com', 'mail.google.com', 'gmail.com',
+            'oauth2.googleapis.com', 'oauth-redirect.googleusercontent.com',
+            'new-resource.gstatic.com', 'new-service.googleapis.com', 'drive.google.com',
+            'www.google.com.sg', 'accounts.google.com.hk', 'www.google.com.tw',
+            'www.google.cn', 'www.google.com.cn', 'www.google.co.jp', 'www.google.co.uk',
+            'www.google.com.br', 'www.google.de', 'labs.google', 'preview.scf.usercontent.goog',
+        ):
+            with self.subTest(host=host):
+                self.assertTrue(matches(host))
+        for host in ('google.com.sg.example.org', 'notgoogle.com.sg', 'gemini.com',
+                     'r1.googlevideo.com', 'cdn.gvt1.com', 'www.googletagmanager.com'):
             with self.subTest(host=host):
                 self.assertFalse(matches(host))
 
