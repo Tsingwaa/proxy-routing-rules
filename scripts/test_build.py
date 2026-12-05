@@ -91,52 +91,58 @@ class RuleFormats(unittest.TestCase):
             with self.subTest(host=host):
                 self.assertFalse(matches(host))
 
-    def test_google_ai_web_ui(self):
-        rules = [line.split(',') for line in build.read_domains('clean-egress.list')[2]]
+    def test_google_effective_routing(self):
+        def entries(name):
+            return [line.split(',') for line in build.read_domains(name)[2]]
 
-        def matches(host):
+        clean, common = entries('clean-egress.list'), entries('common.list')
+
+        def matches(host, rules):
             return any(host == domain or kind == 'DOMAIN-SUFFIX' and host.endswith('.' + domain)
                        for kind, domain in rules)
 
-        for host in (
-            'gemini.gstatic.com', 'www.gstatic.com', 'fonts.googleapis.com',
-            'www.google.com', 'maps.gstatic.com', 'maps.googleapis.com',
-            'docs.google.com', 'drive.google.com', 'drive.googleapis.com',
-            'content.googleapis.com', 'content-push.googleapis.com', 'storage.googleapis.com',
-            'www.youtube.com', 'www.youtube-nocookie.com', 'i.ytimg.com',
-            'alkalimakersuiteapplets.pa.clients6.google.com', 'aistudiocdn.com',
-            'preview-test.scf.usercontent.goog', 'generativelanguage.googleapis.com',
-        ):
-            with self.subTest(host=host):
-                self.assertTrue(matches(host))
-        for host in ('scf.usercontent.goog.example.org', 'aistudiocdn.com.example.org',
-                     'notgoogle.com', 'photos.google.com.example.org', 'www.googletagmanager.com',
-                     'notgoogleapis.com', 'r1.googlevideo.com', 'unrelated.run.app'):
-            with self.subTest(host=host):
-                self.assertFalse(matches(host))
+        def route(host):
+            if matches(host, clean):
+                return 'AI'
+            if matches(host, common):
+                return 'Proxy'
+            return None
 
-    def test_google_broad_egress(self):
-        rules = [line.split(',') for line in build.read_domains('clean-egress.list')[2]]
-
-        def matches(host):
-            return any(host == domain or kind == 'DOMAIN-SUFFIX' and host.endswith('.' + domain)
-                       for kind, domain in rules)
-
-        for host in (
-            'google.com', 'accounts.google.com', 'mail.google.com', 'gmail.com',
-            'oauth2.googleapis.com', 'oauth-redirect.googleusercontent.com',
-            'new-resource.gstatic.com', 'new-service.googleapis.com', 'drive.google.com',
-            'www.google.com.sg', 'accounts.google.com.hk', 'www.google.com.tw',
-            'www.google.cn', 'www.google.com.cn', 'www.google.co.jp', 'www.google.co.uk',
-            'www.google.com.br', 'www.google.de', 'labs.google', 'preview.scf.usercontent.goog',
-            'www.google-analytics.com', 'region1.google-analytics.com',
-        ):
-            with self.subTest(host=host):
-                self.assertTrue(matches(host))
-        for host in ('google.com.sg.example.org', 'notgoogle.com.sg', 'gemini.com',
-                     'r1.googlevideo.com', 'cdn.gvt1.com', 'www.googletagmanager.com'):
-            with self.subTest(host=host):
-                self.assertFalse(matches(host))
+        expected = {
+            'AI': (
+                'gemini.google.com', 'gemini.google', 'geminiweb-pa.clients6.google.com',
+                'accounts.google.com', 'accounts.google.com.sg', 'accounts.google.com.hk',
+                'oauth2.googleapis.com', 'apis.google.com', 'www.googleapis.com',
+                'ssl.gstatic.com', 'www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com',
+                'lh3.googleusercontent.com', 'aistudio.google.com', 'generativelanguage.googleapis.com',
+                'alkalimakersuiteapplets.pa.clients6.google.com', 'preview.scf.usercontent.goog',
+                'aistudiocdn.com', 'notebooklm.google.com', 'jules.google', 'antigravity.google',
+                'businessaicode.eu.rep.googleapis.com', 'asia-southeast1-aiplatform.googleapis.com',
+            ),
+            'Proxy': (
+                'www.google.com', 'www.google.com.sg', 'www.google.cn', 'www.google.com.cn',
+                'www.google.com.br', 'www.google.co.uk', 'mail.google.com', 'gmail.com',
+                'docs.google.com', 'drive.google.com', 'drive.googleapis.com',
+                'maps.googleapis.com', 'maps.gstatic.com', 'photos.google.com', 'storage.googleapis.com',
+                'play.google.com', 'play.googleapis.com', 'play-fe.googleapis.com',
+                'android.clients.google.com', 'android.apis.google.com', 'android.com',
+                'dl.google.com', 'dl-ssl.google.com', 'play-lh.googleusercontent.com',
+                'play-apps-features.googleusercontent.com', 'services.googleapis.cn',
+                'rr1.xn--ngstr-lra8j.com', 'rr1.xn--ngstr-cn-8za9o.com',
+                'redirector.gvt1.com', 'r1.gvt2.com', 'r1.gvt3.com',
+                'www.youtube.com', 'www.youtube-nocookie.com', 'i.ytimg.com', 'r1.googlevideo.com',
+                'www.google-analytics.com', 'region1.google-analytics.com',
+            ),
+            None: (
+                'gemini.com', 'notgoogle.com', 'notgoogle-analytics.com', 'notgoogleapis.com',
+                'google.com.sg.example.org', 'googleapis.cn.example.org', 'gvt1.com.example.org',
+                'preview.scf.usercontent.goog.example.org', 'aistudiocdn.com.example.org',
+            ),
+        }
+        for policy, hosts in expected.items():
+            for host in hosts:
+                with self.subTest(host=host):
+                    self.assertEqual(route(host), policy)
 
     def test_required_services(self):
         rules = build.read_domains()[2]

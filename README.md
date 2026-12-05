@@ -14,7 +14,7 @@
 
 ## Shadowrocket：重点 AI / Facebook / WhatsApp 走固定出口
 
-[clean-egress.list](https://raw.githubusercontent.com/Tsingwaa/proxy-routing-rules/main/rules/shadowrocket/clean-egress.list) 收录 ChatGPT/Codex、Claude、Google、Meta Muse、Facebook、WhatsApp 的主要域名及登录、资源依赖，不等于服务商要求使用独享 IP。Muse 包含账号登录、实时连接、云虚拟机和应用内容域名。YouTube 专用视频分发、TikTok、Instagram、GitHub 和独立更新 CDN 不在这份名单内，但使用 Google 通用 API 或资源域的请求仍会命中。Facebook 的共享 CDN 也可能承载其他 Meta 应用的资源。Google 主域和共享依赖统一走固定出口，不限于 AI。
+[clean-egress.list](https://raw.githubusercontent.com/Tsingwaa/proxy-routing-rules/main/rules/shadowrocket/clean-egress.list) 是优先匹配的固定出口例外，收录 ChatGPT/Codex、Claude、Google AI、Meta Muse、Facebook、WhatsApp，以及必要的登录和界面资源。不等于服务商要求使用独享 IP。
 
 ```ini
 RULE-SET,https://raw.githubusercontent.com/Tsingwaa/proxy-routing-rules/main/rules/shadowrocket/clean-egress.list,STATIC_IP
@@ -24,7 +24,7 @@ RULE-SET,https://raw.githubusercontent.com/Tsingwaa/proxy-routing-rules/main/rul
 
 参考：[OpenAI 网络建议](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps)、[Anthropic 网络配置](https://code.claude.com/docs/en/network-config)、[Google Gemini 登录说明](https://support.google.com/gemini/answer/13278668)、[Gemini API](https://ai.google.dev/api)、[Meta Muse 官网](https://muse.ai/)、[Muse 云虚拟机说明](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse)、[Facebook Graph API](https://developers.facebook.com/docs/graph-api/overview)、[WhatsApp 短链接](https://faq.whatsapp.com/5913398998672934)。这是固定出口的路由选择，不是这些文档的完整防火墙白名单。
 
-**Google 范围：** 覆盖 `google.com` 的所有子域、[Google 公布的地区域名](https://www.google.com/supported_domains)、`.google`、`.goog`、`googleapis.com`、`gstatic.com`、`googleusercontent.com`、`ggpht.com` 等，保留 AI Studio 等产品不在这些后缀下的专用规则。这意味着 Google 搜索、Gmail、Drive、网盘下载和其他共享 API 也会走固定出口。Google Analytics（`google-analytics.com`）的共享统计请求也会命中。独立广告域、YouTube 视频分发 `googlevideo.com` 和任意第三方部署域不做整段纳入。OAuth 如果跳回一个非 Google 站点，需另核对该站点。要避免授权途中更换出口，请把 clean-egress 放在其他 Google、AI、直连规则前，绑定固定节点，而非自动测速或故障切换组。
+**Google 分流：** 先匹配 `clean-egress.list → AI`，再匹配 `common.list → Proxy`，后面才放通用直连。前者保留 Gemini、AI Studio、NotebookLM、Antigravity、实际 OAuth 及少量共享界面资源；后者覆盖搜索、Gmail、Drive、Maps、Play、Google Analytics、YouTube 和普通 API/内容域。Play 的 `services.googleapis.cn` 及下载 CDN 由通用列表先于泛 `.cn` 规则接管。不用 `DOMAIN-KEYWORD,google`。Google 共享主机只按域名分流：如 `www.googleapis.com` 的必要授权流量留在 AI，其余同主机请求也会走 AI；Gemini 引用的 Drive、地图或视频服务仍可通过普通代理连接。此清单不把共享域所有业务都视为 AI。OAuth 如跳回其他站点，需另查回调域，Smart 组也不等于固定实际出口。
 
 网页参考：[Google Picker](https://developers.google.com/workspace/drive/picker/guides/web-picker)、[AI Studio Build](https://ai.google.dev/gemini-api/docs/aistudio-build-mode)、[Gemini 附件](https://support.google.com/gemini/answer/14903178)、[Files API](https://aistudio.google.com/docs/files) 和 [Live API](https://aistudio.google.com/docs/live-api)。网页入口和公开资源声明可核对，但不等同于用户账号登录后实测。
 
